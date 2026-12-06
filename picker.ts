@@ -317,12 +317,25 @@ export class ModelFavoritesMenu {
     const rows = mainRows(root);
     const mapped = provider ? mapRows(provider, rows) : null;
     if (!provider || !mapped) {
+      // A transient catalog gap (a provider's model fetch failed or returned
+      // empty) must not tear the tab and the Favorites list down: they do not
+      // depend on the native rows mapping. Keep the last-good mapping for the
+      // stars until the catalog recovers; otherwise fall back like upstream.
+      const keepLastGood =
+        provider !== null &&
+        rows.length > 0 &&
+        this.rows.size > 0 &&
+        this.provider !== null &&
+        this.provider.id === provider.id;
+      if (keepLastGood) {
+        this.syncFavoritesUi(root, catalog);
+        return;
+      }
       this.clearStars();
       this.clearProviderOrder();
-      this.deactivateFavorites();
-      this.removeTab();
       this.provider = null;
       this.rows = new Map();
+      if (this.favoritesMode) this.syncFavoritesUi(root, catalog);
       return;
     }
 
@@ -340,10 +353,18 @@ export class ModelFavoritesMenu {
       }
     }
 
-    if (this.favoritesMode) {
-      this.list = this.ensureList(root);
-      this.renderList(catalog);
-    }
+    this.syncFavoritesUi(root, catalog);
+  }
+
+  /**
+   * The Favorites tab state and list do not depend on the native rows mapping,
+   * so they are re-rendered even when row mapping fails for the provider.
+   */
+  private syncFavoritesUi(root: HTMLElement, catalog: Catalog): void {
+    if (!this.favoritesMode) return;
+    this.setTabActive(true);
+    this.list = this.ensureList(root);
+    this.renderList(catalog);
   }
 
   private restore(): void {

@@ -363,4 +363,27 @@ describe("model favorites menu", () => {
     await vi.waitFor(() => expect(escape).toHaveBeenCalled());
     document.removeEventListener("keydown", listener);
   });
+
+  it("keeps row stars across a sync whose catalog has no models", () => {
+    controller.start();
+    controller.refresh();
+    catalog = { ...catalog, providers: [provider({ models: [] })] };
+    controller.refresh();
+
+    expect(rowFor("alpha").querySelector(`[${STAR_ATTR}]`)).not.toBeNull();
+    expect(rowFor("beta").querySelector(`[${STAR_ATTR}]`)).not.toBeNull();
+  });
+
+  it("keeps the Favorites tab and list when the provider catalog loses its models", () => {
+    controller.start();
+    controller.refresh();
+    document.querySelector<HTMLButtonElement>(`[${TAB_ATTR}]`)!.click();
+    catalog = { ...catalog, providers: [provider({ models: [] })] };
+    controller.refresh();
+
+    expect(document.querySelector(`[${TAB_ATTR}]`)).not.toBeNull();
+    const list = document.querySelector<HTMLElement>(`[${LIST_ATTR}]`);
+    expect(list).not.toBeNull();
+    expect(list!.textContent).toContain("alpha");
+  });
 });
