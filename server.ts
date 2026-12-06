@@ -113,6 +113,11 @@ function mergeModels(
   return { models: main, more: extra };
 }
 
+/** Cache only usable lists: failures and empty lists must be re-fetched. */
+export function isUsableModelList(value: Pick<PickerProvider, "models" | "more">): boolean {
+  return value.models.length > 0 || value.more.length > 0;
+}
+
 export default async function plugin(bb: BbPluginApi) {
   const settings = bb.settings.define({
     autoOpen: {
@@ -146,7 +151,13 @@ export default async function plugin(bb: BbPluginApi) {
     } catch (error) {
       bb.log.debug(`model catalog failed for ${providerId}: ${String(error)}`);
     }
-    modelCache.set(providerId, { at: Date.now(), value });
+    if (isUsableModelList(value)) {
+      modelCache.set(providerId, { at: Date.now(), value });
+    } else {
+      // A transient failure must not poison the catalog for the cache TTL:
+      // drop the entry so the next catalog call retries the provider.
+      modelCache.delete(providerId);
+    }
     return value;
   }
 
@@ -206,7 +217,6 @@ export default async function plugin(bb: BbPluginApi) {
         readFavorites(),
         settings.get(),
       ]);
-      modelCache.clear();
       return { providers, favorites, autoOpen: values.autoOpen !== false };
     },
     async toggle(input) {
