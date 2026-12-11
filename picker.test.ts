@@ -79,6 +79,24 @@ function rowFor(title: string): HTMLButtonElement {
   return found;
 }
 
+/** A window whose media query matches, i.e. the compact bottom-sheet picker. */
+function compactWindow(): Window {
+  const win = Object.create(window) as Window;
+  Object.defineProperty(win, "matchMedia", {
+    value: (query: string) => ({
+      matches: true,
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  });
+  return win;
+}
+
 describe("model favorites menu", () => {
   let catalog: Catalog;
   let controller: ModelFavoritesMenu;
@@ -119,17 +137,21 @@ describe("model favorites menu", () => {
         (entry) => entry.providerId !== input.providerId || entry.model !== input.model,
       ),
     );
-    controller = new ModelFavoritesMenu({
+    controller = newController();
+  });
+
+  function newController(win: Window = window): ModelFavoritesMenu {
+    return new ModelFavoritesMenu({
       getCatalog: () => catalog,
       toggleFavorite,
       removeFavorite,
       onFavoritesChange: (favorites) => {
         catalog = { ...catalog, favorites };
       },
-      win: window,
+      win,
       doc: document,
     });
-  });
+  }
 
   afterEach(() => {
     controller?.dispose();
@@ -361,6 +383,34 @@ describe("model favorites menu", () => {
     document.querySelector<HTMLElement>("[data-mf-fav-row]")!.click();
 
     await vi.waitFor(() => expect(escape).toHaveBeenCalled());
+    document.removeEventListener("keydown", listener);
+  });
+
+  it("adds the Favorites tab and row stars in the compact picker", () => {
+    controller = newController(compactWindow());
+    controller.start();
+    controller.refresh();
+
+    expect(document.querySelector<HTMLButtonElement>(`[${TAB_ATTR}]`)?.title).toBe("Favorites");
+    expect(rowFor("alpha").querySelector(`[${STAR_ATTR}]`)?.getAttribute("data-mf-active")).toBe("true");
+    expect(rowFor("beta").querySelector(`[${STAR_ATTR}]`)).not.toBeNull();
+  });
+
+  it("leaves the compact bottom sheet open after applying a favorite", async () => {
+    controller = newController(compactWindow());
+    controller.start();
+    controller.refresh();
+    document.querySelector<HTMLButtonElement>(`[${TAB_ATTR}]`)!.click();
+
+    const escape = vi.fn();
+    const listener = (event: KeyboardEvent) => {
+      if (event.key === "Escape") escape();
+    };
+    document.addEventListener("keydown", listener);
+    document.querySelector<HTMLElement>("[data-mf-fav-row]")!.click();
+
+    await vi.waitFor(() => expect(bridge.setSelection).toHaveBeenCalled());
+    expect(escape).not.toHaveBeenCalled();
     document.removeEventListener("keydown", listener);
   });
 });
