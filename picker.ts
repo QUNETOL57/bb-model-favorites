@@ -301,7 +301,7 @@ export class ModelFavoritesMenu {
     if (this.disposed) return;
     const catalog = this.options.getCatalog();
     const root = findOpenMenu(this.doc);
-    if (!catalog || !root || isCompactViewport(this.win)) {
+    if (!catalog || !root) {
       this.restore();
       return;
     }
@@ -994,13 +994,23 @@ export class ModelFavoritesMenu {
           ...(favorite.serviceTier ? { serviceTier: favorite.serviceTier } : {}),
         });
         this.options.onApply?.(favorite);
-        this.closeMenu();
+        this.dismissAfterApply();
         return;
       } catch {
         // Fall through to the DOM path when the composer rejects the value.
       }
     }
-    if (await this.applyViaDom(favorite)) this.closeMenu();
+    if (await this.applyViaDom(favorite)) this.dismissAfterApply();
+  }
+
+  /**
+   * The compact picker is a bottom sheet, and BB keeps it open after a model is
+   * picked so the reasoning row underneath stays reachable. Only the desktop
+   * popover closes itself the way Escape would.
+   */
+  private dismissAfterApply(): void {
+    if (isCompactViewport(this.win)) return;
+    this.closeMenu();
   }
 
   /** Close the picker the same way Escape does, after the selection landed. */

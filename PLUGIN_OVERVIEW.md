@@ -1,6 +1,7 @@
-Stars sit on every model row in BB's desktop picker, so a favorite takes one
-click to save and one click to remove. A saved favorite keeps all three parts
-of the choice: the provider, the model, and the reasoning level.
+Stars sit on every model row in BB's picker, on desktop and in the phone
+bottom sheet, so a favorite takes one click to save and one click to remove. A
+saved favorite keeps all three parts of the choice: the provider, the model,
+and the reasoning level.
 
 ## What you get
 
@@ -10,7 +11,8 @@ of the choice: the provider, the model, and the reasoning level.
   are most likely to want is at the top.
 - A filled star marks rows that are already favorites. Click it again to
   remove the favorite.
-- Picking a favorite applies the whole combination and closes the picker.
+- Picking a favorite applies the whole combination. The desktop picker closes;
+  the phone sheet stays open, as BB's own picker does.
 - The search box filters the Favorites list together with the native model
   list.
 - The tab opens by itself when a composer has no model selected yet. Turn this
@@ -34,8 +36,8 @@ the same server sees the same list.
 
 ## Requirements
 
-- The desktop picker. The compact and mobile pickers keep their native
-  behavior.
+- The desktop picker and the compact bottom-sheet picker below 768px. The
+  sheet stays open after a favorite is picked, as BB's own picker does.
 - Stars appear on the main model list, not inside the nested "More models"
   submenu; rows there still work natively.
 - A change to BB's picker layout can disable the adapter until it is updated.

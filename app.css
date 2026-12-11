@@ -153,3 +153,33 @@
   line-height: 1.1rem;
   color: var(--color-muted-foreground, inherit);
 }
+
+/* Compact picker: BB renders the same menu inside a bottom sheet, where rows
+   are taller and the pointer is a finger. Keep the glyph size but grow the
+   tappable box, and match the host's larger rows in our own list. */
+@media (max-width: 767px) {
+  .bb-mf-star {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-left: -0.25rem;
+    margin-right: -0.25rem;
+  }
+
+  .bb-mf-star svg {
+    width: 1rem;
+    height: 1rem;
+    pointer-events: none;
+  }
+
+  .bb-mf-fav-tab-icon,
+  .bb-mf-fav-tab-icon svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .bb-mf-fav-row {
+    min-height: 2.25rem;
+    padding: 0.5rem;
+    font-size: 0.8125rem;
+  }
+}

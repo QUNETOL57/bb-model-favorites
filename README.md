@@ -6,7 +6,8 @@ model, and reasoning level.
 
 ## What it does
 
-- Adds a star to every model row in the native picker (desktop layout).
+- Adds a star to every model row in the native picker, on desktop and in the
+  compact bottom-sheet picker on phones.
 - Adds a **Favorites** tab beside the provider tabs. Rows show the provider
   icon, the model name, and the saved reasoning level. The model currently in
   the composer is listed first.
@@ -14,7 +15,8 @@ model, and reasoning level.
   yet (configurable).
 - Picking a favorite applies provider + model + reasoning through
   `useComposer().setSelection()`, so the composer keeps BB's normal display:
-  provider icon and model name. The picker closes once the value lands.
+  provider icon and model name. On desktop the picker closes once the value
+  lands; on phones the sheet stays open, the way BB's own picker does.
 - The search box filters the Favorites list too.
 - Settings → Plugins → Model Favorites lists saved favorites and can remove
   them.
@@ -52,8 +54,8 @@ favorites with their Remove buttons.
 - `settings.tsx` — the plugin settings page.
 
 This is a DOM adapter over BB's picker markup, like the Hide Models plugin. It
-fails open: ambiguous labels, compact/mobile layouts, or a picker whose layout
-changed leave the native menu untouched.
+fails open: ambiguous labels or a picker whose layout changed leave the native
+menu untouched.
 
 ## Install and develop
 
@@ -89,7 +91,9 @@ npx tsc --noEmit
 
 ## Limits
 
-- Desktop picker only; the compact/mobile picker is left alone.
+- The compact picker (below 768px) is the same menu inside BB's bottom sheet.
+  It keeps the sheet open after a pick, as BB does, so the reasoning row stays
+  reachable; the star grows a larger tap target there.
 - Stars appear on the main model list, not inside the nested "More models"
   submenu (native rows there still work).
 - A BB picker layout change can disable the adapter until it is updated; it
